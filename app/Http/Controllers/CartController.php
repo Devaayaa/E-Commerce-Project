@@ -29,7 +29,7 @@ class CartController extends Controller
         $qty = (int) ($data['quantity'] ?? 1);
 
         if ($product->stock < 1) {
-            return back()->with('error', "Stok {$product->name} sedang habis.");
+            return back()->with('error', "Stock {$product->name} is currently out of stock.");
         }
 
         $id = $product->id;
@@ -70,7 +70,7 @@ class CartController extends Controller
 
         $cart = session()->get('cart', []);
         if (! isset($cart[$id])) {
-            return back()->with('error', 'Produk tidak ada di keranjang.');
+            return back()->with('error', 'Product is not in the cart.');
         }
 
         $product = Product::find($id);
@@ -78,20 +78,20 @@ class CartController extends Controller
             unset($cart[$id]);
             session()->put('cart', $cart);
 
-            return back()->with('error', 'Produk sudah tidak tersedia dan dihapus dari keranjang.');
+            return back()->with('error', 'The product is no longer available and has been removed from your cart..');
         }
 
         $qty = min((int) $data['quantity'], $product->stock);
         if ($qty < 1) {
-            return back()->with('error', "Stok {$product->name} sedang habis.");
+            return back()->with('error', "Stock {$product->name} is currently out of stock.");
         }
 
         $cart[$id]['quantity'] = $qty;
         session()->put('cart', $cart);
 
         $message = $qty < (int) $data['quantity']
-            ? "Jumlah disesuaikan dengan stok tersedia ({$product->stock})."
-            : 'Keranjang diperbarui.';
+            ? "Quantity adjusted based on available stock ({$product->stock})."
+            : 'Cart updated.';
 
         return back()->with('success', $message);
     }
@@ -102,13 +102,13 @@ class CartController extends Controller
         unset($cart[$id]);
         session()->put('cart', $cart);
 
-        return back()->with('success', 'Produk dihapus dari keranjang.');
+        return back()->with('success', 'Product removed from cart.');
     }
 
     public function clear()
     {
         session()->forget('cart');
 
-        return back()->with('success', 'Keranjang dikosongkan.');
+        return back()->with('success', 'Cart emptied.');
     }
 }

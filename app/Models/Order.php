@@ -65,11 +65,11 @@ class Order extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
-            self::STATUS_PENDING => 'Menunggu Konfirmasi',
-            self::STATUS_CONFIRMED => 'Dikonfirmasi',
-            self::STATUS_SHIPPED => 'Sedang Dikirim',
-            self::STATUS_DELIVERED => 'Selesai',
-            self::STATUS_CANCELLED => 'Dibatalkan',
+            self::STATUS_PENDING => 'Awaiting Confirmation',
+            self::STATUS_CONFIRMED => 'Confirmed',
+            self::STATUS_SHIPPED => 'Being Shipped',
+            self::STATUS_DELIVERED => 'Finished',
+            self::STATUS_CANCELLED => 'Canceled',
             default => ucfirst($this->status),
         };
     }

@@ -56,7 +56,7 @@ class SellerController extends Controller
 
         $seller->products()->create($data);
 
-        return back()->with('success', 'Produk berhasil ditambahkan.');
+        return back()->with('success', 'Product successfully added.');
     }
 
     public function updateProduct(Request $request, Product $product)
@@ -83,7 +83,7 @@ class SellerController extends Controller
 
         $product->update($data);
 
-        return back()->with('success', 'Produk diperbarui.');
+        return back()->with('success', 'Product updated.');
     }
 
     public function destroyProduct(Product $product)
@@ -96,7 +96,7 @@ class SellerController extends Controller
 
         $product->delete(); // order_items.product_id otomatis NULL, riwayat tetap aman
 
-        return back()->with('success', 'Produk dihapus.');
+        return back()->with('success', 'Product deleted.');
     }
 
     /** Konfirmasi / batalkan pesanan masuk. Saat dikonfirmasi, kurir ditugaskan otomatis. */
@@ -109,7 +109,7 @@ class SellerController extends Controller
 
         if ($action === 'confirm') {
             if ($order->status !== Order::STATUS_PENDING) {
-                return back()->with('error', 'Hanya pesanan berstatus menunggu yang bisa dikonfirmasi.');
+                return back()->with('error', 'Only orders with a "pending" status can be confirmed.');
             }
 
             $courier = Courier::findBestFor($seller->latitude, $seller->longitude);
@@ -119,22 +119,22 @@ class SellerController extends Controller
             ]);
 
             return back()->with('success', $courier
-                ? "Pesanan {$order->order_number} dikonfirmasi dan ditugaskan ke kurir."
-                : "Pesanan {$order->order_number} dikonfirmasi. Belum ada kurir tersedia — admin akan menugaskan kurir.");
+                ? "Order {$order->order_number} has been confirmed and assigned to a courier."
+                : "Order {$order->order_number} is confirmed. No courier is available yet — an admin will assign a courier..");
         }
 
         if (! $order->cancelAndRestock()) {
-            return back()->with('error', 'Pesanan ini sudah tidak bisa dibatalkan.');
+            return back()->with('error', 'This order can no longer be cancelled..');
         }
 
-        return back()->with('success', "Pesanan {$order->order_number} dibatalkan dan stok dikembalikan.");
+        return back()->with('success', "Order {$order->order_number} has been cancelled and the stock has been returned.");
     }
 
     private function seller(): Seller
     {
         $seller = auth()->user()->seller;
-        abort_unless($seller, 403, 'Akun Anda belum memiliki toko. Hubungi admin.');
-        abort_if($seller->status === 'suspended', 403, 'Toko Anda sedang ditangguhkan.');
+        abort_unless($seller, 403, 'Your account does not yet have a store. Please contact the admin..');
+        abort_if($seller->status === 'suspended', 403, 'Your store is suspended.');
 
         return $seller;
     }

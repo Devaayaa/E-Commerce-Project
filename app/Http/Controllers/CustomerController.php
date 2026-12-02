@@ -81,7 +81,7 @@ class CustomerController extends Controller
             ->where('order_number', $order_id)
             ->firstOrFail();
 
-        abort_unless($order->isVisibleTo($user), 403, 'Pesanan ini bukan milik Anda.');
+        abort_unless($order->isVisibleTo($user), 403, 'This order does not belong to you.');
 
         return view('customer.tracking', ['order' => $order, 'order_id' => $order_id, 'orders' => null]);
     }

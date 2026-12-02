@@ -9,8 +9,8 @@
     @if(! $order)
     {{-- ============ DAFTAR PESANAN ============ --}}
     <div class="text-center mb-10">
-        <h1 class="text-3xl font-bold text-slate-900 mb-2">Pesanan Saya</h1>
-        <p class="text-slate-500">Pilih pesanan untuk melihat status dan lokasi kurir.</p>
+        <h1 class="text-3xl font-bold text-slate-900 mb-2">My Orders</h1>
+        <p class="text-slate-500">Select an order to view its status and the courier's location.</p>
     </div>
 
     @forelse($orders as $o)
@@ -29,22 +29,22 @@
                     {{ $o->status === 'delivered' ? 'bg-green-100 text-green-700' : ($o->status === 'cancelled' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700') }}">
                     {{ $o->statusLabel() }}
                 </span>
-                <a href="{{ route('tracking', $o->order_number) }}" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-blue-600 transition">Lacak</a>
+                <a href="{{ route('tracking', $o->order_number) }}" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-blue-600 transition">Track</a>
             </div>
         </div>
     </x-glass-card>
     @empty
     <x-glass-card class="p-12 rounded-[2rem] text-center">
         <span class="text-5xl block mb-3">📦</span>
-        <p class="font-bold text-slate-800 mb-1">Belum ada pesanan</p>
-        <a href="{{ route('shop') }}" class="text-sm font-semibold text-blue-600 hover:underline">Mulai belanja &rarr;</a>
+        <p class="font-bold text-slate-800 mb-1">No orders yet</p>
+        <a href="{{ route('shop') }}" class="text-sm font-semibold text-blue-600 hover:underline">Start shopping &rarr;</a>
     </x-glass-card>
     @endforelse
 
     @else
     {{-- ============ DETAIL + PETA ============ --}}
     <div class="text-center mb-10">
-        <h1 class="text-3xl font-bold text-slate-900 mb-2">Lacak Pesanan <span class="text-blue-600">#{{ $order->order_number }}</span></h1>
+        <h1 class="text-3xl font-bold text-slate-900 mb-2">Track Order <span class="text-blue-600">#{{ $order->order_number }}</span></h1>
         <p class="text-slate-500" id="status-label">{{ $order->statusLabel() }}</p>
     </div>
 
@@ -55,8 +55,8 @@
             <x-glass-card class="absolute bottom-8 left-8 right-8 p-4 rounded-[24px] flex items-center gap-4 z-[400]">
                 <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">🛵</div>
                 <div class="flex-1">
-                    <p class="text-xs text-slate-500">Kurir</p>
-                    <p class="font-bold text-slate-800" id="courier-name">{{ $order->courier?->user?->name ?? 'Belum ditugaskan' }}</p>
+                    <p class="text-xs text-slate-500">Courier</p>
+                    <p class="font-bold text-slate-800" id="courier-name">{{ $order->courier?->user?->name ?? 'Not yet assigned' }}</p>
                     <p class="text-[11px] text-slate-400" id="courier-updated"></p>
                 </div>
                 @if($order->courier?->phone)
@@ -67,11 +67,11 @@
 
         <div class="space-y-6">
             <x-glass-card class="p-6 rounded-[32px]">
-                <p class="text-slate-500 text-sm mb-1">Estimasi Tiba</p>
+                <p class="text-slate-500 text-sm mb-1">Estimated Arrival</p>
                 <p class="text-4xl font-bold text-slate-900 mb-4" id="eta">
-                    @if($order->status === 'delivered') Selesai
-                    @elseif($order->status === 'cancelled') Dibatalkan
-                    @elseif($order->etaMinutes()) {{ $order->etaMinutes() }} menit
+                    @if($order->status === 'delivered') Finished
+                    @elseif($order->status === 'cancelled') Canceled
+                    @elseif($order->etaMinutes()) {{ $order->etaMinutes() }} minute
                     @else — @endif
                 </p>
                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -80,7 +80,7 @@
             </x-glass-card>
 
             <x-glass-card class="p-6 rounded-[32px]">
-                <p class="font-bold text-slate-900 mb-3">Rincian Pesanan</p>
+                <p class="font-bold text-slate-900 mb-3">Order Details</p>
                 <div class="space-y-2 mb-4">
                     @foreach($order->items as $item)
                     <div class="flex justify-between text-sm">
@@ -93,7 +93,7 @@
                     <span class="font-bold text-slate-900">Total</span>
                     <span class="font-bold text-blue-600">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
                 </div>
-                <p class="text-xs text-slate-500 mt-4">Dikirim ke: {{ $order->recipient_name }} — {{ $order->shipping_address }}</p>
+                <p class="text-xs text-slate-500 mt-4">Sent to: {{ $order->recipient_name }} — {{ $order->shipping_address }}</p>
                 <p class="text-xs text-slate-400 mt-1">Toko: {{ $order->seller?->store_name }}</p>
             </x-glass-card>
         </div>

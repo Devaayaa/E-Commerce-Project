@@ -62,7 +62,7 @@ class CourierController extends Controller
         abort_unless($order->courier_id === $courier->id, 403);
 
         if ($order->status !== Order::STATUS_CONFIRMED) {
-            return back()->with('error', 'Pesanan ini tidak bisa diambil.');
+            return back()->with('error', 'This order cannot be picked up.');
         }
 
         DB::transaction(function () use ($order, $courier) {
@@ -70,7 +70,7 @@ class CourierController extends Controller
             $courier->update(['status' => 'on_delivery']);
         });
 
-        return back()->with('success', "Pesanan {$order->order_number} sedang diantar. Aktifkan GPS agar pelanggan bisa melacak.");
+        return back()->with('success', "order {$order->order_number} is being delivered. Enable GPS so customers can track.");
     }
 
     /** Kurir menyelesaikan pengantaran → status order "delivered". */
@@ -80,7 +80,7 @@ class CourierController extends Controller
         abort_unless($order->courier_id === $courier->id, 403);
 
         if ($order->status !== Order::STATUS_SHIPPED) {
-            return back()->with('error', 'Pesanan ini belum dalam pengantaran.');
+            return back()->with('error', 'This order is not yet out for delivery.');
         }
 
         DB::transaction(function () use ($order, $courier) {
@@ -96,7 +96,7 @@ class CourierController extends Controller
             $courier->update(['status' => $stillDelivering ? 'on_delivery' : 'available']);
         });
 
-        return back()->with('success', "Pesanan {$order->order_number} berhasil diantar. Terima kasih!");
+        return back()->with('success', "Order {$order->order_number} has been successfully delivered. Thank you !");
     }
 
     /** Dipanggil berkala oleh browser kurir (Geolocation API) untuk mengirim posisi terkini. */
@@ -132,7 +132,7 @@ class CourierController extends Controller
     {
         $courier = Auth::user()->courier;
 
-        abort_unless($courier, 403, 'Akun Anda belum terdaftar sebagai kurir. Hubungi admin.');
+        abort_unless($courier, 403, 'Your account is not yet registered as a courier. Please contact the admin..');
 
         return $courier;
     }

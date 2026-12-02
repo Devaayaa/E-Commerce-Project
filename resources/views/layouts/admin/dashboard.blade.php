@@ -6,7 +6,7 @@
 <div class="max-w-7xl mx-auto px-6 pt-28 pb-12">
     <x-glass-card class="p-6 rounded-[32px] mb-6">
         <h2 class="text-2xl font-bold text-slate-900">Admin Panel</h2>
-        <p class="text-slate-500">Ringkasan sistem Loka secara keseluruhan.</p>
+        <p class="text-slate-500">Overview of the Loka system as a whole.</p>
     </x-glass-card>
 
     <x-flash />
@@ -14,12 +14,12 @@
     {{-- STATISTIK --}}
     @php
         $cards = [
-            ['Total Pelanggan', number_format($stats['customers'])],
-            ['Total Penjual', number_format($stats['sellers'])],
-            ['Total Kurir', number_format($stats['couriers'])],
-            ['Total Produk', number_format($stats['products'])],
-            ['Total Pesanan', number_format($stats['orders'])],
-            ['Pendapatan Selesai', 'Rp ' . number_format($stats['revenue'], 0, ',', '.')],
+            ['Total Customers', number_format($stats['customers'])],
+            ['Total Sellers', number_format($stats['sellers'])],
+            ['Total Couriers', number_format($stats['couriers'])],
+            ['Total Products', number_format($stats['products'])],
+            ['Total Orders', number_format($stats['orders'])],
+            ['Completed Revenue', 'Rp ' . number_format($stats['revenue'], 0, ',', '.')],
         ];
     @endphp
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
@@ -33,17 +33,17 @@
 
     {{-- PESANAN --}}
     <x-glass-card class="p-6 rounded-[32px] mb-6">
-        <h3 class="font-bold text-slate-900 mb-4">Pesanan Terbaru</h3>
+        <h3 class="font-bold text-slate-900 mb-4">Recent Orders</h3>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="text-left text-xs text-slate-500 border-b border-slate-200">
-                        <th class="py-2 pr-4">No. Pesanan</th>
-                        <th class="py-2 pr-4">Pelanggan</th>
-                        <th class="py-2 pr-4">Toko</th>
+                        <th class="py-2 pr-4">Order Number</th>
+                        <th class="py-2 pr-4">Customer</th>
+                        <th class="py-2 pr-4">Store</th>
                         <th class="py-2 pr-4">Total</th>
                         <th class="py-2 pr-4">Status</th>
-                        <th class="py-2">Kurir</th>
+                        <th class="py-2">Courier</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -65,7 +65,7 @@
                                     <option value="{{ $c->id }}" @selected($o->courier_id === $c->id)>{{ $c->user?->name ?? 'Kurir #'.$c->id }} ({{ $c->status }})</option>
                                     @endforeach
                                 </select>
-                                <button class="px-3 py-1 bg-slate-900 text-white text-xs font-bold rounded-lg hover:bg-blue-600 transition">Tugaskan</button>
+                                <button class="px-3 py-1 bg-slate-900 text-white text-xs font-bold rounded-lg hover:bg-blue-600 transition">Assign</button>
                             </form>
                             @else
                             {{ $o->courier?->user?->name ?? '—' }}
@@ -73,7 +73,7 @@
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="6" class="py-6 text-center text-slate-500">Belum ada pesanan.</td></tr>
+                    <tr><td colspan="6" class="py-6 text-center text-slate-500">No orders yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -82,12 +82,12 @@
 
     {{-- PENGGUNA --}}
     <x-glass-card class="p-6 rounded-[32px]">
-        <h3 class="font-bold text-slate-900 mb-4">Manajemen Pengguna</h3>
+        <h3 class="font-bold text-slate-900 mb-4">User Management</h3>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="text-left text-xs text-slate-500 border-b border-slate-200">
-                        <th class="py-2 pr-4">Nama</th>
+                        <th class="py-2 pr-4">Name</th>
                         <th class="py-2 pr-4">Email</th>
                         <th class="py-2">Role</th>
                     </tr>
@@ -99,7 +99,7 @@
                         <td class="py-3 pr-4 text-slate-600">{{ $u->email }}</td>
                         <td class="py-3">
                             @if($u->id === auth()->id())
-                            <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-full">{{ $u->role }} (Anda)</span>
+                            <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-full">{{ $u->role }} (You)</span>
                             @else
                             <form action="{{ route('admin.users.role', $u) }}" method="POST" class="flex items-center gap-2">
                                 @csrf @method('PATCH')
@@ -108,7 +108,7 @@
                                     <option value="{{ $role }}" @selected($u->role === $role)>{{ $role }}</option>
                                     @endforeach
                                 </select>
-                                <button class="px-3 py-1 bg-slate-900 text-white text-xs font-bold rounded-lg hover:bg-blue-600 transition">Simpan</button>
+                                <button class="px-3 py-1 bg-slate-900 text-white text-xs font-bold rounded-lg hover:bg-blue-600 transition">Save</button>
                             </form>
                             @endif
                         </td>

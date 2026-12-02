@@ -42,7 +42,7 @@ class GoogleAuthController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return redirect()->route('login')->with('error', 'Gagal login dengan Google.');
+            return redirect()->route('login')->with('error', 'Failed to log in with Google.');
         }
     }
 }

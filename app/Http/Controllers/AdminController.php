@@ -37,7 +37,7 @@ class AdminController extends Controller
         $role = $request->validate(['role' => ['required', Rule::in(User::ROLES)]])['role'];
 
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'Anda tidak bisa mengubah role akun Anda sendiri.');
+            return back()->with('error', 'You cannot change your own account role.');
         }
 
         $user->update(['role' => $role]);
@@ -66,7 +66,7 @@ class AdminController extends Controller
                 break;
         }
 
-        return back()->with('success', "Role {$user->name} diubah menjadi {$role}.");
+        return back()->with('success', "Role {$user->name} changed to {$role}.");
     }
 
     /** Tugaskan / ganti kurir untuk pesanan yang sudah dikonfirmasi penjual. */
@@ -75,12 +75,12 @@ class AdminController extends Controller
         $data = $request->validate(['courier_id' => ['required', 'exists:couriers,id']]);
 
         if ($order->status !== Order::STATUS_CONFIRMED) {
-            return back()->with('error', 'Kurir hanya bisa ditugaskan untuk pesanan berstatus dikonfirmasi.');
+            return back()->with('error', 'Couriers can only be assigned to orders with a confirmed status..');
         }
 
         $order->update(['courier_id' => $data['courier_id']]);
 
-        return back()->with('success', "Kurir ditugaskan untuk pesanan {$order->order_number}.");
+        return back()->with('success', "Courier assigned to order A {$order->order_number}.");
     }
 
     private function uniqueSlug(string $name): string

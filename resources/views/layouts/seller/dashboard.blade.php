@@ -36,7 +36,7 @@
             <div>
                 <span class="lg lg-soft inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-extrabold tracking-[0.2em] uppercase text-sky-800 mb-4"><span class="text-amber-500 text-xs">✦</span> Seller dashboard</span>
                 <h1 class="text-3xl md:text-4xl font-serif-display text-slate-900">{{ $seller->store_name }}</h1>
-                <p class="text-slate-600 mt-1">Kelola produk dan pesanan yang masuk.</p>
+                <p class="text-slate-600 mt-1">Manage products and incoming orders.</p>
             </div>
 
             <x-flash />
@@ -44,39 +44,39 @@
             {{-- STATISTIK --}}
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="lg lg-soft rounded-[1.5rem] p-5">
-                    <p class="text-xs font-bold tracking-wide uppercase text-slate-600 mb-1">Total Pendapatan</p>
+                    <p class="text-xs font-bold tracking-wide uppercase text-slate-600 mb-1">Total Revenue</p>
                     <p class="text-2xl font-bold text-slate-900">Rp {{ number_format($stats['revenue'], 0, ',', '.') }}</p>
                 </div>
                 <div class="lg lg-soft rounded-[1.5rem] p-5">
-                    <p class="text-xs font-bold tracking-wide uppercase text-slate-600 mb-1">Pesanan Baru</p>
+                    <p class="text-xs font-bold tracking-wide uppercase text-slate-600 mb-1">New Order</p>
                     <p class="text-2xl font-bold text-sky-700">
                         @if($stats['new_orders'] > 0)<span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-2 align-middle" aria-hidden="true"></span>@endif{{ $stats['new_orders'] }}
                     </p>
                 </div>
                 <div class="lg lg-soft rounded-[1.5rem] p-5">
-                    <p class="text-xs font-bold tracking-wide uppercase text-slate-600 mb-1">Dalam Proses</p>
+                    <p class="text-xs font-bold tracking-wide uppercase text-slate-600 mb-1">In the process</p>
                     <p class="text-2xl font-bold text-slate-900">{{ $stats['in_process'] }}</p>
                 </div>
                 <div class="lg lg-soft rounded-[1.5rem] p-5">
-                    <p class="text-xs font-bold tracking-wide uppercase text-slate-600 mb-1">Jumlah Produk</p>
+                    <p class="text-xs font-bold tracking-wide uppercase text-slate-600 mb-1">Product Quantity</p>
                     <p class="text-2xl font-bold text-slate-900">{{ $stats['products'] }}</p>
                 </div>
             </div>
 
             {{-- GRAFIK PENJUALAN --}}
             <section class="lg lg-soft rounded-[2rem] p-5 sm:p-6">
-                <div class="flex items-center gap-3 mb-5"><span class="h-5 w-1 rounded-full bg-gradient-to-b from-amber-300 to-amber-500"></span><h3 class="font-bold text-lg text-slate-900">Grafik Penjualan</h3></div>
+                <div class="flex items-center gap-3 mb-5"><span class="h-5 w-1 rounded-full bg-gradient-to-b from-amber-300 to-amber-500"></span><h3 class="font-bold text-lg text-slate-900">Sales Chart</h3></div>
                 @if($salesChart->isEmpty())
-                    <p class="text-center text-slate-600 py-6">Belum ada penjualan selesai untuk ditampilkan.</p>
+                    <p class="text-center text-slate-600 py-6">No completed sales to display yet.</p>
                 @else
-                    <p class="text-xs text-slate-600 mb-3">10 produk terlaris dari pesanan yang sudah selesai.</p>
+                    <p class="text-xs text-slate-600 mb-3">10 Best-selling products from completed orders.</p>
                     <div class="relative h-72"><canvas id="sales-chart" aria-label="Grafik produk terjual" role="img"></canvas></div>
                 @endif
             </section>
 
             {{-- PESANAN MASUK --}}
             <section class="lg lg-soft rounded-[2rem] p-5 sm:p-6">
-                <div class="flex items-center gap-3 mb-5"><span class="h-5 w-1 rounded-full bg-gradient-to-b from-amber-300 to-amber-500"></span><h3 class="font-bold text-lg text-slate-900">Pesanan Masuk</h3></div>
+                <div class="flex items-center gap-3 mb-5"><span class="h-5 w-1 rounded-full bg-gradient-to-b from-amber-300 to-amber-500"></span><h3 class="font-bold text-lg text-slate-900">New Order Received</h3></div>
                 <div class="space-y-4">
                     @forelse($orders as $o)
                     <div class="rounded-[1.5rem] p-4 sm:p-5 bg-white/40 border border-white/70">
@@ -92,7 +92,7 @@
                                     {{ $item->emoji ?? '📦' }} {{ $item->product_name }} × {{ $item->quantity }}@if(! $loop->last), @endif
                                     @endforeach
                                 </p>
-                                <p class="text-xs text-slate-500 mt-1">Kurir: {{ $o->courier?->user?->name ?? 'belum ditugaskan' }}</p>
+                                <p class="text-xs text-slate-500 mt-1">Kurir: {{ $o->courier?->user?->name ?? 'not yet assigned' }}</p>
                             </div>
                             <div class="text-right">
                                 <p class="font-bold text-slate-900 mb-2">Rp {{ number_format($o->total, 0, ',', '.') }}</p>
@@ -100,59 +100,60 @@
                                 <form action="{{ route('seller.orders.update', $o) }}" method="POST" class="flex gap-2 justify-end">
                                     @csrf @method('PATCH')
                                     @if($o->status === 'pending')
-                                    <button name="action" value="confirm" class="lg lg-blue lg-btn h-9 px-4 rounded-full text-xs font-bold">Konfirmasi</button>
+                                    <button name="action" value="confirm" class="lg lg-blue lg-btn h-9 px-4 rounded-full text-xs font-bold">Confirmation</button>
                                     @endif
                                     <button name="action" value="cancel" class="lg lg-soft lg-btn h-9 px-4 rounded-full text-xs font-bold text-red-600"
-                                        onclick="return confirm('Batalkan pesanan ini?')">Batalkan</button>
+                                        onclick="return confirm('Cancel this order?')">Cancel</button>
                                 </form>
                                 @endif
                             </div>
                         </div>
                     </div>
                     @empty
-                    <p class="text-center text-slate-600 py-6">Belum ada pesanan masuk.</p>
+                    <p class="text-center text-slate-600 py-6">No orders received yet.</p>
                     @endforelse
                 </div>
             </section>
 
             {{-- TAMBAH PRODUK --}}
             <section class="lg lg-soft rounded-[2rem] p-5 sm:p-6">
-                <div class="flex items-center gap-3 mb-5"><span class="h-5 w-1 rounded-full bg-gradient-to-b from-amber-300 to-amber-500"></span><h3 class="font-bold text-lg text-slate-900">Tambah Produk</h3></div>
+                <div class="flex items-center gap-3 mb-5"><span class="h-5 w-1 rounded-full bg-gradient-to-b from-amber-300 to-amber-500"></span><h3 class="font-bold text-lg text-slate-900">Add Product</h3></div>
                 <form action="{{ route('seller.products.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     @csrf
-                    <input type="text" name="name" value="{{ old('name') }}" placeholder="Nama produk" aria-label="Nama produk" required class="md:col-span-2 {{ $f }}">
-                    <select name="category" required aria-label="Kategori" class="{{ $f }}">
+                    <input type="text" name="name" value="{{ old('name') }}" placeholder="Product name" aria-label="Product name" required class="md:col-span-2 {{ $f }}">
+                    <select name="category" required aria-label="Category" class="{{ $f }}">
                         @foreach(\App\Models\Product::CATEGORIES as $cat)
                         <option value="{{ $cat }}" @selected(old('category') === $cat)>{{ ucfirst($cat) }}</option>
                         @endforeach
                     </select>
                     <input type="text" name="emoji" value="{{ old('emoji') }}" placeholder="Emoji (mis. 🎧)" aria-label="Emoji" maxlength="16" class="{{ $f }}">
-                    <input type="number" name="price" value="{{ old('price') }}" placeholder="Harga (Rp)" aria-label="Harga" min="0" step="1" required class="{{ $f }}">
-                    <input type="number" name="original_price" value="{{ old('original_price') }}" placeholder="Harga coret (opsional)" aria-label="Harga coret" min="0" step="1" class="{{ $f }}">
-                    <input type="number" name="discount" value="{{ old('discount') }}" placeholder="Diskon % (opsional)" aria-label="Diskon" min="0" max="90" class="{{ $f }}">
-                    <input type="number" name="stock" value="{{ old('stock') }}" placeholder="Stok" aria-label="Stok" min="0" required class="{{ $f }}">
-                    <textarea name="description" rows="2" placeholder="Deskripsi singkat" aria-label="Deskripsi" class="md:col-span-3 resize-none {{ $f }}">{{ old('description') }}</textarea>
+                    <input type="number" name="price" value="{{ old('price') }}" placeholder="Price (Rp)" aria-label="Price" min="0" step="1" required class="{{ $f }}">
+                    <input type="number" name="original_price" value="{{ old('original_price') }}" placeholder="Original price (opsional)" aria-label="Harga coret" min="0" step="1" class="{{ $f }}">
+                    <input type="number" name="discount" value="{{ old('discount') }}" placeholder="Discount % (opsional)" aria-label="Diskon" min="0" max="90" class="{{ $f }}">
+                    <input type="number" name="stock" value="{{ old('stock') }}" placeholder="Stok" aria-label="Stock" min="0" required class="{{ $f }}">
+                    <textarea name="description" rows="2" placeholder="Short description
+" aria-label="Deskripsi" class="md:col-span-3 resize-none {{ $f }}">{{ old('description') }}</textarea>
                     <div class="md:col-span-3">
-                        <label class="block text-sm font-semibold mb-2 text-slate-800" for="product-image">Gambar Produk</label>
+                        <label class="block text-sm font-semibold mb-2 text-slate-800" for="product-image">Product Image</label>
                         <input id="product-image" type="file" name="image" accept="image/png,image/jpeg,image/webp" class="{{ $f }} w-full">
-                        <p class="text-[11px] text-slate-500 mt-1">JPG, PNG, atau WebP. Maksimal 2 MB.</p>
+                        <p class="text-[11px] text-slate-500 mt-1">JPG, PNG, WebP. Maximum 2 MB.</p>
                         @error('image')<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
-                    <button type="submit" class="lg lg-gold lg-btn h-11 self-end rounded-full text-sm font-bold">Simpan Produk</button>
+                    <button type="submit" class="lg lg-gold lg-btn h-11 self-end rounded-full text-sm font-bold">Save Product</button>
                 </form>
             </section>
 
             {{-- DAFTAR PRODUK --}}
             <section class="lg lg-soft rounded-[2rem] p-5 sm:p-6">
-                <div class="flex items-center gap-3 mb-5"><span class="h-5 w-1 rounded-full bg-gradient-to-b from-amber-300 to-amber-500"></span><h3 class="font-bold text-lg text-slate-900">Produk Anda</h3></div>
+                <div class="flex items-center gap-3 mb-5"><span class="h-5 w-1 rounded-full bg-gradient-to-b from-amber-300 to-amber-500"></span><h3 class="font-bold text-lg text-slate-900">Your Products</h3></div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead>
                             <tr class="text-left text-[11px] font-bold tracking-wide uppercase text-slate-600 border-b border-white/70">
-                                <th class="py-2 pr-4">Produk</th>
-                                <th class="py-2 pr-4">Kategori</th>
-                                <th class="py-2 pr-4">Terjual</th>
-                                <th class="py-2 pr-4">Harga &amp; Stok</th>
+                                <th class="py-2 pr-4">Produck</th>
+                                <th class="py-2 pr-4">Category</th>
+                                <th class="py-2 pr-4">Sold</th>
+                                <th class="py-2 pr-4">Price &amp; Stok</th>
                                 <th class="py-2"></th>
                             </tr>
                         </thead>
@@ -180,12 +181,12 @@
                                 <td class="py-3 text-right">
                                     <form action="{{ route('seller.products.destroy', $p) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus produk {{ addslashes($p->name) }}? Produk yang dihapus tidak dapat dikembalikan.')">
                                         @csrf @method('DELETE')
-                                        <button class="lg lg-soft lg-btn h-8 px-4 rounded-full text-xs font-bold text-red-600">Hapus</button>
+                                        <button class="lg lg-soft lg-btn h-8 px-4 rounded-full text-xs font-bold text-red-600">Delete</button>
                                     </form>
                                 </td>
                             </tr>
                             @empty
-                            <tr><td colspan="5" class="py-6 text-center text-slate-600">Belum ada produk.</td></tr>
+                            <tr><td colspan="5" class="py-6 text-center text-slate-600">No products yet.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
